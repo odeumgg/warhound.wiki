@@ -17,7 +17,7 @@ with open('mytelemetry.json', 'rb') as telemetry:
 
 What is not as simple is using the contents of the library to do meaningful things. Telemetry files expose tons of data about a somewhat complex game. What you do with this data is arbitrary--warhound merely tries to expose it to you in helpful ways.
 
-Head over to the Telemetry Object Model to learn about:
+Head over to the Telemetry In-Depth to learn about:
 
 1. what is in a telemetry
 2. how warhound exposes this data
