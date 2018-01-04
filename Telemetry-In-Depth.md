@@ -6,19 +6,7 @@ Well, take a look at an [actual telemetry](https://gist.github.com/onethirtyfive
 * `type` -- the type of this event. We'll list these below. The set will change over time as more are added.
 * `dataObject` -- this event's properties, which are unique to its type.
 
-As of 1/2/1028, here are the known event types, in approximate usual order of appearance:
-
-* `com.stunlock.service.matchmaking.avro.QueueEvent` -- info for a team which queued into this match
-* `MatchStart` -- record of the very beginning of a match
-* `MatchReservedUser` -- record of one user joining the match
-* `BattleritePickEvent` -- record of a single battlerite being picked by a single player
-* `RoundEvent` -- time-ordered record of something notable in a round (ex/ult use, orb last hit, etc.)
-* `DeathEvent` -- time-ordered record of player dying one time in a round
-* `RoundFinishedEvent` -- time-ordered record of a single round coming to an end
-* `com.stunlock.battlerite.team.TeamUpdateEvent` -- end-of-match MMR/ELO update for each **team**, not players
-* `MatchFinishedEvent` -- time-ordered record of entire match (all rounds) ending, with some summary data
-* `UserRoundSpell` -- comes after match finish; each is a summary of AGGREGATE spell usage, per-spell (we think)
-* `ServerShutdown` -- record of the server shutting down, with some summary data
+Read the [official documentation](https://github.com/gamelocker/battlerite-assets/blob/master/telemetry-data-summary.md) to learn more about each of the event types.
 
 ## How do I make sense of all this?
 
@@ -45,4 +33,35 @@ There's a lot of this in warhound--a lot of differently-arranged representations
 
 ## More on the warhound object model
 
-The only way to be fully conversant is to learn about the attributes on objects, but here we'll provide the tools to help with that. Forthcoming.
+The only way to be fully conversant is to learn about the attributes on objects, but here we'll provide the tools to help with that.
+
+After processing a telemetry with warhound, you'll have the `telemetry` containing three objects:
+
+- `matchmaking`
+- `match`
+- `outcome`
+
+You can access them one by one--`telemetry.matchmaking`, for example--or by deconstruction:
+
+```python
+matchmaking, match, outcome = telemetry
+```
+
+For any of these objects, you can inspect it using python's builtin `dir` function:
+
+```python
+dir(matchmaking)
+```
+
+This will produce a list of attributes on the object. Anything that isn't named `__likethis__` is a property of exposed data. Let's look at `match`:
+
+```python
+(Pdb) dir(match)
+[...snip..., 'dict_finish_raw', 'dict_player_by_id', 'dict_shutdown_raw', 'dict_start_raw', 'dict_team_by_id', 'dict_team_id_by_player_id', 'list_dict_team_by_id', 'list_round']
+```
+
+Any attribute containing `raw` is data ripped directly from the telemetry without modification. You might also think names like `dict_team_id_by_player_id` are kind of strange. Admittedly, they are, but they tell you what the contained structure is: it's a dictionary where if you provide a `player_id`, you get a `team_id`.
+
+For vars whose name begins with `list_dict_...`, it's probably a collection of dictionaries organized by "side." Since SLS/madglory expose "side" information as one-indexed (either side "1" or "2"), I've exposed all side-based information as a list with `None` (null) at index 0. You can interact with this list as any other--just be sure to use 1 or 2 as your keys.
+
+Take a look around the `matchmaking`, `match`, and `outcome` objects to learn more about how the data is organized for you. You'll get it quickly by digging in.
